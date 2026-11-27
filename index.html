@@ -431,6 +431,9 @@ html { overflow-x: clip; }
   ::placeholder { color: #97A0AA; }
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
   .hidden { display: none !important; }
+  #app { transition: opacity 220ms ease; }
+  #app.vd-fade-out { opacity: 0; }
+  @media (prefers-reduced-motion: reduce) { #app.vd-fade-out { opacity: 1; } }
   #val-welcome-popup { position:fixed; inset:0; z-index:10000; display:none; align-items:center; justify-content:center; background:rgba(11,15,23,0.8); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); padding:16px; overscroll-behavior:contain; }
   #val-welcome-popup.open { display:flex; }
   #val-welcome-popup .val-popup-card { animation: valPopupIn 340ms var(--vd-ease) both; }
@@ -1104,11 +1107,15 @@ function startClientReveal() {
   io.observe(steps);
 }
 
+let vdLastRendered = null;
+
 function renderView(view) {
   applyPendingProducts();
   currentView = view;
   renderNav();
   const app = document.getElementById('app');
+  const fade = vdLastRendered !== null && vdLastRendered !== view;
+  if (fade) app.classList.add('vd-fade-out');
   if (view === 'home') { app.innerHTML = viewHome(); fitHero(); startHeroSlides(); startValBanner(); startClientReveal(); } else { clearInterval(vdSlideTimer); clearInterval(valBannerTimer); }
   if (view === 'catalogo') { app.innerHTML = viewCatalog(); populateBrandFilter('brand-filter-pub'); renderPublicGrid(); }
   if (view === 'nosotros') app.innerHTML = viewAbout();
@@ -1120,6 +1127,8 @@ function renderView(view) {
   }
   window.scrollTo(0,0);
   syncWaFab();
+  vdLastRendered = view;
+  if (fade) requestAnimationFrame(() => { const a = document.getElementById('app'); if (a) a.classList.remove('vd-fade-out'); });
 }
 
 function showView(view) {
